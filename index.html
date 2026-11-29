@@ -1,0 +1,2354 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Almere City Wrapped | DP10 Prototype</title>
+
+    <style>
+        /* ======================================
+           ALMERE CITY WRAPPED - DP10
+           Siman Benhija & Sila Koç
+           ====================================== */
+
+        :root {
+            --black: #08090b;
+            --dark: #151518;
+            --red: #ed1940;
+            --red-dark: #b7082b;
+            --white: #ffffff;
+            --muted: #c1c1c8;
+            --green: #76f0ae;
+            --border: rgba(255, 255, 255, .19);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--black);
+            color: var(--white);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        button:focus-visible {
+            outline: 3px solid white;
+            outline-offset: 4px;
+        }
+
+        button:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+
+        /* ======================================
+           HOOFDLAYOUT
+           ====================================== */
+
+        .app {
+            position: relative;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            isolation: isolate;
+            transition: background .25s ease;
+        }
+
+        .app.black {
+            background:
+                radial-gradient(
+                    ellipse at 95% 0%,
+                    rgba(237, 25, 64, .13),
+                    transparent 38%
+                ),
+                var(--black);
+        }
+
+        .app.red {
+            background:
+                radial-gradient(
+                    ellipse at 85% 10%,
+                    rgba(255, 255, 255, .20),
+                    transparent 45%
+                ),
+                linear-gradient(
+                    145deg,
+                    #ef1e42,
+                    #c80030 85%,
+                    #a40027
+                );
+        }
+
+        .app::before {
+            content: "CITY";
+            position: absolute;
+            right: -7%;
+            bottom: 3%;
+            transform: rotate(-90deg);
+            font-size: clamp(110px, 26vw, 400px);
+            font-weight: 900;
+            letter-spacing: -15px;
+            color: rgba(255,255,255,.035);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* ======================================
+           HEADER
+           ====================================== */
+
+        .header {
+            padding: 12px 20px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .progress {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 3px;
+            background: rgba(255,255,255,.25);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-bar.active {
+            background: white;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .branding {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            width: 38px;
+            height: 38px;
+            background: var(--red);
+            border: 2px solid white;
+            transform: skew(-8deg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .app.red .logo {
+            background: white;
+            color: var(--red);
+        }
+
+        .brand-text {
+            font-size: 13px;
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: .5px;
+        }
+
+        .season {
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .demo-badge {
+            display: inline-block;
+            margin-top: 6px;
+            font-size: 10px;
+            letter-spacing: 1px;
+            opacity: .65;
+        }
+
+        /* ======================================
+           STORY
+           ====================================== */
+
+        .story {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 35px 22px;
+        }
+
+        .story-content {
+            width: min(100%, 590px);
+            animation: fadeIn .3s ease both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .eyebrow {
+            color: #ff4967;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+
+        .app.red .eyebrow {
+            color: white;
+            opacity: .85;
+        }
+
+        .title {
+            font-size: clamp(40px, 6vw, 72px);
+            line-height: 1.02;
+            font-weight: 900;
+            letter-spacing: -2px;
+            text-transform: uppercase;
+            margin-bottom: 28px;
+        }
+
+        .accent {
+            color: #ff3155;
+        }
+
+        .app.red .accent {
+            color: #fff4ad;
+        }
+
+        .description {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #dadade;
+            max-width: 440px;
+            margin: 0 auto 25px;
+        }
+
+        .app.red .description {
+            color: white;
+        }
+
+        .number {
+            font-size: clamp(105px, 19vw, 175px);
+            line-height: 1;
+            font-weight: 900;
+            letter-spacing: -8px;
+            margin: 10px 0;
+        }
+
+        .number-label {
+            font-weight: 900;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,.07);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 16px;
+            max-width: 360px;
+            margin: 28px auto 0;
+        }
+
+        .stat-box small {
+            display: block;
+            color: #bcbcc2;
+            letter-spacing: 1px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .stat-box strong {
+            font-size: 24px;
+        }
+
+        .app.red .stat-box small {
+            color: white;
+        }
+
+        /* ======================================
+           WEDSTRIJDEN
+           ====================================== */
+
+        .matches {
+            display: grid;
+            gap: 10px;
+            max-width: 430px;
+            margin: 25px auto;
+        }
+
+        .match {
+            background: rgba(255,255,255,.08);
+            border: 1px solid var(--border);
+            padding: 16px 18px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            text-align: left;
+            font-size: 15px;
+        }
+
+        .score {
+            color: var(--green);
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        /* ======================================
+           KNOPPEN
+           ====================================== */
+
+        .footer {
+            display: flex;
+            gap: 10px;
+            padding: 15px 20px 20px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .btn {
+            min-height: 48px;
+            border: 0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 900;
+            padding: 15px 22px;
+            transition: transform .15s ease, background .15s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: var(--red);
+            color: white;
+        }
+
+        .app.red .btn-primary {
+            background: white;
+            color: #c5002d;
+        }
+
+        .btn-secondary {
+            color: white;
+            background: rgba(255,255,255,.14);
+            border: 1px solid rgba(255,255,255,.2);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: white;
+            border: 1px solid rgba(255,255,255,.55);
+        }
+
+        .btn-back {
+            min-width: 85px;
+        }
+
+        .btn-next {
+            flex: 1;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 380px;
+            margin: 28px auto;
+        }
+
+        /* ======================================
+           FAVORIETE SPELER
+           ====================================== */
+
+        .player-list {
+            display: grid;
+            gap: 11px;
+            max-width: 400px;
+            margin: 25px auto;
+        }
+
+        .player {
+            width: 100%;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.2);
+            color: white;
+            text-align: left;
+            border-radius: 12px;
+            padding: 18px;
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .player.selected {
+            border: 2px solid white;
+            background: rgba(255,255,255,.2);
+        }
+
+        /* ======================================
+           UITLEG
+           ====================================== */
+
+        .info-box {
+            margin: 25px auto;
+            max-width: 420px;
+            padding: 24px;
+            border-radius: 16px;
+            background: rgba(255,255,255,.09);
+            border: 1px solid var(--border);
+            text-align: left;
+        }
+
+        .info-box h3 {
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .info-box p {
+            line-height: 1.7;
+            color: #e6e6eb;
+            font-size: 15px;
+        }
+
+        /* ======================================
+           DEELKAART
+           ====================================== */
+
+        .share-card {
+            width: min(100%, 340px);
+            min-height: 390px;
+            margin: 22px auto;
+            padding: 30px 24px;
+            border-radius: 20px;
+            background:
+                radial-gradient(
+                    circle at 85% 15%,
+                    rgba(255,255,255,.2),
+                    transparent 42%
+                ),
+                linear-gradient(
+                    145deg,
+                    #ed1940,
+                    #a3002c
+                );
+            border: 1px solid rgba(255,255,255,.35);
+            box-shadow: 0 15px 60px rgba(0,0,0,.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: left;
+        }
+
+        .share-card h2 {
+            font-size: 36px;
+            line-height: 1.05;
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin: 20px 0;
+        }
+
+        .share-card .card-brand {
+            font-weight: 900;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .share-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .share-stat {
+            padding: 14px;
+            border-radius: 12px;
+            background: rgba(0,0,0,.23);
+        }
+
+        .share-stat strong {
+            display: block;
+            font-size: 29px;
+        }
+
+        .share-stat span {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 800;
+        }
+
+        /* ======================================
+           BEDANKJE
+           ====================================== */
+
+        .heart {
+            font-size: 100px;
+            margin: 20px 0;
+            filter: drop-shadow(0 0 35px rgba(237,25,64,.35));
+        }
+
+        /* ======================================
+           AFRONDING
+           ====================================== */
+
+        .end-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--black);
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .end-screen[hidden] {
+            display: none;
+        }
+
+        .end-content {
+            max-width: 500px;
+        }
+
+        .end-content h2 {
+            font-size: clamp(35px, 7vw, 65px);
+            margin-bottom: 25px;
+        }
+
+        .end-content p {
+            color: var(--muted);
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        /* ======================================
+           MELDINGEN
+           ====================================== */
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 95px;
+            transform: translateX(-50%);
+            padding: 15px 22px;
+            background: white;
+            color: black;
+            font-weight: 700;
+            border-radius: 12px;
+            z-index: 30;
+            width: max-content;
+            max-width: calc(100% - 35px);
+            text-align: center;
+        }
+
+        .toast[hidden] {
+            display: none;
+        }
+
+        /* ======================================
+           MOBIEL
+           ====================================== */
+
+        @media(max-width: 600px) {
+
+            .header {
+                padding: 12px 15px;
+            }
+
+            .story {
+                padding: 20px 20px;
+            }
+
+            .title {
+                font-size: clamp(36px, 11vw, 56px);
+            }
+
+            .number {
+                font-size: clamp(95px, 28vw, 145px);
+            }
+
+            .description {
+                font-size: 15px;
+            }
+
+            .footer {
+                padding: 12px 15px 17px;
+            }
+
+            .logo {
+                width: 33px;
+                height: 33px;
+            }
+
+            .share-card {
+                min-height: 350px;
+            }
+        }
+
+        @media(max-height: 700px) {
+
+            .story {
+                justify-content: flex-start;
+                overflow-y: auto;
+                padding-top: 25px;
+            }
+
+            .number {
+                font-size: 90px;
+            }
+
+            .title {
+                font-size: clamp(32px, 7vw, 48px);
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app" class="app black">
+
+        <header class="header">
+
+            <div
+                id="progress"
+                class="progress"
+                aria-label="Voortgang van de Wrapped">
+            </div>
+
+            <div class="topbar">
+
+                <div>
+                    <div class="branding">
+
+                        <div class="logo">
+                            AC
+                        </div>
+
+                        <div class="brand-text">
+                            ALMERE CITY<br>
+                            WRAPPED
+                        </div>
+
+                    </div>
+
+                    <span class="demo-badge">
+                        DEMO · FICTIEVE GEGEVENS
+                    </span>
+                </div>
+
+                <div class="season">
+                    2025 / 2026
+                </div>
+
+            </div>
+
+        </header>
+
+        <main
+            id="story"
+            class="story"
+            tabindex="-1"
+            aria-label="Almere City Wrapped verhaal">
+        </main>
+
+        <footer class="footer">
+
+            <button
+                id="backBtn"
+                class="btn btn-secondary btn-back"
+                type="button">
+
+                Vorige
+
+            </button>
+
+            <button
+                id="nextBtn"
+                class="btn btn-primary btn-next"
+                type="button">
+
+                Volgende
+
+            </button>
+
+        </footer>
+
+    </div>
+
+    <div id="endScreen" class="end-screen" hidden>
+
+        <div class="end-content">
+
+            <div class="heart">❤️</div>
+
+            <h2>
+                TOT VOLGEND<br>
+                SEIZOEN!
+            </h2>
+
+            <p>
+                Bedankt dat je jouw Almere City Wrapped
+                hebt bekeken.
+                <br><br>
+                Samen maken we City.
+            </p>
+
+            <button
+                id="restartBtn"
+                class="btn btn-primary"
+                type="button">
+
+                Opnieuw bekijken
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <div
+        id="toast"
+        class="toast"
+        role="status"
+        aria-live="polite"
+        hidden>
+    </div>
+
+    <script>
+
+        /* ======================================
+           FICTIEVE DEMOGEGEVENS
+           ====================================== */
+
+        /*
+        Alle gegevens hieronder zijn fictief.
+
+        Het uitgangspunt van het project is dat
+        Almere City deze gegevens uiteindelijk
+        zelf aanlevert.
+
+        De supporter hoeft dus niet handmatig
+        wedstrijden te selecteren.
+        */
+
+        const DEMO_DATA = {
+
+            supporter: "Sam",
+
+            seizoen: "2025 / 2026",
+
+            bezochteWedstrijden: 12,
+
+            doelpuntenGezien: 28,
+
+            winstpercentage: 100,
+
+            favorieteSpelers: [
+                "Milan de Vries",
+                "Youssef El Idrissi",
+                "Noah Koster"
+            ],
+
+            wedstrijden: [
+
+                {
+                    tegenstander: "FC Havenstad",
+                    uitslag: "4 - 1"
+                },
+
+                {
+                    tegenstander: "SV Waterland",
+                    uitslag: "3 - 0"
+                },
+
+                {
+                    tegenstander: "SC Noord",
+                    uitslag: "5 - 2"
+                }
+
+            ],
+
+            algemeen: {
+
+                doelpunten: 35,
+
+                overwinningen: 14,
+
+                thuiswedstrijden: 19
+
+            }
+
+        };
+
+
+        /* ======================================
+           DEMOMODUS
+           ====================================== */
+
+        /*
+        Normale versie:
+        index.html
+
+        Versie zonder persoonlijke gegevens:
+        index.html?algemeen=1
+
+        Gebruik deze tweede versie bij de
+        gebruikerstesten om plan B te bekijken.
+        */
+
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        const geenPersoonlijkeData =
+            params.get("algemeen") === "1";
+
+
+        /* ======================================
+           GEBRUIKERSFLOW
+           ====================================== */
+
+        const persoonlijkeFlow = [
+
+            "welcome",
+            "visits",
+            "goals",
+            "highlights",
+            "explanation",
+            "favorite",
+            "thanks",
+            "sharePreview",
+            "finish"
+
+        ];
+
+        const algemeneFlow = [
+
+            "welcome",
+            "general",
+            "highlights",
+            "favorite",
+            "thanks",
+            "sharePreview",
+            "finish"
+
+        ];
+
+        const flow = geenPersoonlijkeData
+            ? algemeneFlow
+            : persoonlijkeFlow;
+
+
+        /* ======================================
+           STATUS
+           ====================================== */
+
+        let currentStep = 0;
+
+        let favorieteSpeler = null;
+
+        let uitlegOpen = false;
+
+        let toastTimer = null;
+
+
+        /* ======================================
+           ELEMENTEN
+           ====================================== */
+
+        const app = document.getElementById("app");
+
+        const story = document.getElementById("story");
+
+        const progress = document.getElementById("progress");
+
+        const backBtn = document.getElementById("backBtn");
+
+        const nextBtn = document.getElementById("nextBtn");
+
+        const endScreen = document.getElementById("endScreen");
+
+        const restartBtn = document.getElementById("restartBtn");
+
+        const toast = document.getElementById("toast");
+
+
+        /* ======================================
+           HULPFUNCTIES
+           ====================================== */
+
+        function escapeHTML(value) {
+
+            return String(value).replace(
+                /[&<>"']/g,
+                function(character) {
+
+                    const replacements = {
+                        "&": "&amp;",
+                        "<": "&lt;",
+                        ">": "&gt;",
+                        '"': "&quot;",
+                        "'": "&#39;"
+                    };
+
+                    return replacements[character];
+
+                }
+            );
+
+        }
+
+
+        function gemiddeldeGoals() {
+
+            return (
+                DEMO_DATA.doelpuntenGezien /
+                DEMO_DATA.bezochteWedstrijden
+            )
+            .toFixed(1)
+            .replace(".", ",");
+
+        }
+
+
+        function showToast(message) {
+
+            clearTimeout(toastTimer);
+
+            toast.textContent = message;
+
+            toast.hidden = false;
+
+            toastTimer = setTimeout(function() {
+
+                toast.hidden = true;
+
+            }, 3500);
+
+        }
+
+
+        /* ======================================
+           SCHERMEN
+           ====================================== */
+
+        function createScreen(type) {
+
+            switch(type) {
+
+                /* ==========================
+                   SCHERM 1: WELKOM
+                   ========================== */
+
+                case "welcome":
+
+                    return {
+
+                        theme: "black",
+
+                        html: `
+
+                            <div class="story-content">
+
+                                <p class="eyebrow">
+                                    Dit is jouw seizoen
+                                </p>
+
+                                <h1 class="title">
+
+                                    HEY<br>
+
+                                    <span class="accent">
+                                        ${escapeHTML(DEMO_DATA.supporter)}!
+                                    </span>
+
+                                </h1>
+
+                                <p class="description">
+
+                                    Dit seizoen was bijzonder.
+
+                                    <br>
+
+                                    Niet alleen voor Almere City.
+
+                                    <br>
+
+                                    Maar ook voor jou.
+
+                                </p>
+
+                                <h2 class="title">
+
+                                    DIT IS<br>
+
+                                    JOUW
+
+                                    <span class="accent">
+                                        CITY.
+                                    </span>
+
+                                </h2>
+
+                                <p class="description">
+
+                                    Klaar om terug te kijken op
+                                    de mooiste momenten?
+
+                                </p>
+
+                            </div>
+
+                        `
+
+                    };
+
+
+                /* ==========================
+                   SCHERM 2: WEDSTRIJDEN
+                   ========================== */
+
+                case "visits":
+
+                    return {
+
+                        theme: "red",
+
+                        html: `
+
+                            <div class="story-content">
+
+                                <p class="eyebrow">
+                                    Jij was erbij
+                                </p>
+
+                                <h1 class="title">
+
+                                    JIJ HEBT<br>
+
+                                    CITY NIET<br>
+
+                                    GEMIST.
+
+                                </h1>
+
+                                <div class="number">
+
+                                    ${DEMO_DATA.bezochteWedstrijden}
+
+                                </div>
+
+                                <p class="number-label">
+
+                                    Wedstrijden bezocht
+
+                                </p>
+
+                                <p class="description">
+
+                                    ${DEMO_DATA.bezochteWedstrijden}
+                                    keer op de tribune.
+
+                                    <br>
+
+                                    ${DEMO_DATA.bezochteWedstrijden}
+                                    keer zingen, juichen en
+                                    supporten.
+
+                                    <br><br>
+
+                                    Jij hoort bij City.
+
+                                </p>
+
+                            </div>
+
+                        `
+
+                    };
+
+
+                /* ==========================
+                   SCHERM 3: DOELPUNTEN
+                   ========================== */
+
+                case "goals":
+
+                    return {
+
+                        theme: "black",
+
+                        html: `
+
+                            <div class="story-content">
+
+                                <p class="eyebrow">
+                                    Goals, goals, goals
+                                </p>
+
+                                <h1 class="title">
+
+                                    JIJ ZAG<br>
+
+                                    DE BAL<br>
+
+                                    <span class="accent">
+                                        VLIEGEN.
+                                    </span>
+
+                                </h1>
+
+                                <div class="number accent">
+
+                                    ${DEMO_DATA.doelpuntenGezien}
+
+                                </div>
+
+                                <p class="number-label">
+
+                                    City-doelpunten live gezien
+
+                                </p>
+
+                                <p class="description">
+
+                                    ${DEMO_DATA.doelpuntenGezien}
+                                    momenten waarop jij
+                                    van je stoel sprong.
+
+                                    <br>
+
+                                    Van afstandsschoten tot
+                                    doelpunten in de laatste minuut.
+
+                                </p>
+
+                                <div class="stat-box">
+
+                                    <small>
+
+                                        GEMIDDELD AANTAL
+                                        DOELPUNTEN
+
+                                    </small>
+
+                                    <strong>
+
+                                        ${gemiddeldeGoals()}
+                                        per wedstrijd
+
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        `
+
+                    };
+
+
+                /* ==========================
+                   ALGEMENE VERSIE
+                   ========================== */
+
+                case "general":
+
+                    return {
+
+                        theme: "red",
+
+                        html: `
+
+                            <div class="story-content">
+
+                                <p class="eyebrow">
+                                    Samen voor City
+                                </p>
+
+                                <h1 class="title">
+
+                                    WAT EEN<br>
+
+                                    <span class="accent">
+                                        SEIZOEN!
+                                    </span>
+
+                                </h1>
+
+                                <p class="description">
+
+                                    Voor deze terugblik hebben
+                                    we geen persoonlijke
+                                    wedstrijdgegevens.
+
+                                    <br><br>
+
+                                    Maar er zijn genoeg mooie
+                                    City-momenten om samen
+                                    op terug te kijken!
+
+                                </p>
+
+                                <div class="stat-box">
+
+                                    <small>
+                                        CLUBOVERZICHT
+                                    </small>
+
+                                    <strong>
+
+                                        ${DEMO_DATA.algemeen.doelpunten}
+                                        doelpunten
+
+                                    </strong>
+
+                                    <p style="margin-top:12px">
+
+                                        ${DEMO_DATA.algemeen.overwinningen}
+                                        overwinningen
+
+                                        <br>
+
+                                        ${DEMO_DATA.algemeen.thuiswedstrijden}
+                                        thuiswedstrijden
+
+                                    </p>
+
+                                </div>
+
+                                <p class="description"
+                                   style="margin-top:20px">
+
+                                    Dit zijn algemene,
+                                    fictieve clubcijfers.
+
+                                </p>
+
+                            </div>
+
+                        `
+
+                    };
+
+
+                /* ==========================
+                   SCHERM 4: HOOGTEPUNTEN
+                   ========================== */
+
+                case "highlights":
+
+                    return {
+
+                        theme: "black",
+
+                        html: `
+
+                            <div class="story-content">
+
+                                <p class="eyebrow">
+
+                                    De mooiste momenten
+
+                                </p>
+
+                                <h1 class="title">
+
+                                    DEZE<br>
+
+                                    MOMENTEN<br>
+
+                                    <span class="accent">
+
+                                        VERGEET JE NIET.
+
+                                    </span>
+
+                                </h1>
+
+                                <div class="matches">
+
+                                    ${DEMO_DATA.wedstrijden.map(
+                                        function(wedstrijd) {
+
+                                            return `
+
+                                                <div class="match">
+
+                                                    <span>
+
+                                                        City -
+                                                        ${escapeHTML(wedstrijd.tegenstander)}
+
+                                                    </span>
+
+                                                    <strong class="score">
+
+                                                        ${escapeHTML(wedstrijd.uitslag)}
+
+                                                    </strong>
+
+                                                </div>
+
+                                            `;
+
+                                        }
+                                    ).join("")}
+
+                                </div>
+
+                                <div class="stat-box">
+
+                                    <small>
+
+                                        ONS HOOGTEPUNT
+
+                                    </small>
+
+                                    <strong>
+
+                                        De 90+3 minuut!
+
+                                    </strong>
+
+                                    <p style="
+                                        margin-top:10px;
+                                        line-height:1.6;
+                                        font-size:14px;
+                                    ">
+
+                                        Een beslissend doelpunt
+                                        in de blessuretijd.
+
+                                        Wat een ontlading!
+
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        `
+
+                    };
+
+
+                /* ==========================
+                   SCHERM 5: UITLEG
+                   ========================== */
+
+                case "explanation":
+
+                    return {
+
+                        theme: "red",
+
+                        html: `
+
+                            <div class="story-content">
+
+                                <p class="eyebrow">
+
+                                    Jouw cijfers
+
+                                </p>
+
+                                <h1 class="title">
+
+                                    BENIEUWD<br>
+
+                                    HOE WE<br>
+
+                                    <span class="accent">
+
+                                        TELLEN?
+
+                                    </span>
+
+                                </h1>
+
+                                <p class="description">
+
+                                    Wil je weten hoe jouw
+                                    persoonlijke statistieken
+                                    zijn berekend?
+
+                                    <br><br>
+
+                                    Deze uitleg is helemaal
+                                    optioneel.
+
+                                </p>
+
+                                <div class="button-group">
+
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline"
+                                        data-action="explanation">
+
+                                        ${uitlegOpen
+                                            ? "Verberg uitleg"
+                                            : "Bekijk uitleg"}
+
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="btn btn-secondary"
+                                        data-action="skip">
+
+                                        Sla over
+
+                                    </button>
+
+                                </div>
+
+                                ${uitlegOpen ? `
+
+                                    <div class="info-box">
+
+                                        <h3>
+                                            Hoe werken de cijfers?
+                                        </h3>
+
+                                        <p>
+
+                                            Voor deze demo gaan we uit
+                                            van 12 bezochte wedstrijden.
+
+                                            <br><br>
+
+                                            Tijdens die wedstrijden
+                                            maakte Almere City
+                                            in totaal 28 doelpunten.
+
+                                            <br><br>
+
+                                            28 gedeeld door 12 is
+                                            gemiddeld 2,3 doelpunten
+                                            per wedstrijd.
+
+                                            <br><br>
+
+                                            Alle gegevens in deze demo
+                                            zijn fictief.
+
+                                        </p>
+
+                                    </div>
+
+                                ` : ""}
+
+                            </div>
+
+                        `
+
+                    };
+
+
+                /* ==========================
+                   SCHERM 6: FAVORIETE SPELER
+                   ========================== */
+
+                case "favorite":
+
+                    return {
+
+                        theme: "black",
+
+                        html: `
+
+                            <div class="story-content">
+
+                                <p class="eyebrow">
+
+                                    Jouw City DNA
+
+                                </p>
+
+                                <h1 class="title">
+
+                                    WIE IS<br>
+
+                                    JOUW<br>
+
+                                    <span class="accent">
+
+                                        FAVORIET?
+
+                                    </span>
+
+                                </h1>
+
+                                <p class="description">
+
+                                    Welke City-speler is
+                                    jouw favoriet?
+
+                                    <br>
+
+                                    Kies er één of sla
+                                    deze vraag over.
+
+                                </p>
+
+                                <div class="player-list">
+
+                                    ${DEMO_DATA.favorieteSpelers.map(
+                                        function(speler, index) {
+
+                                            const geselecteerd =
+                                                favorieteSpeler === speler;
+
+                                            return `
+
+                                                <button
+                                                    type="button"
+                                                    class="player
+                                                        ${geselecteerd
+                                                        ? "selected"
+                                                        : ""}"
+                                                    data-action="player"
+                                                    data-index="${index}"
+                                                    aria-pressed="${geselecteerd}">
+
+                                                    <span>
+
+                                                        ${escapeHTML(speler)}
+
+                                                    </span>
+
+                                                    <span>
+
+                                                        ${geselecteerd
+                                                            ? "✓"
+                                                            : "+"}
+
+                                                    </span>
+
+                                                </button>
+
+                                            `;
+
+                                        }
+                                    ).join("")}
+
+                                </div>
+
+                                <div class="button-group">
+
+                                    <button
+                                        type="button"
+                                        class="btn btn-secondary"
+                                        data-action="skipFavorite">
+
+                                        Overslaan
+
+                                    </button>
+
+                                </div>
+
+                                <p class="description"
+                                   style="font-size:12px">
+
+                                    De spelersnamen zijn
+                                    fictief voor dit prototype.
+
+                                </p>
+
+                            </div>
+
+                        `
+
+                    };
+
+
+                /* ==========================
+                   SCHERM 7: BEDANKJE
+                   ========================== */
+
+                case "thanks":
+
+                    return {
+
+                        theme: "black",
+
+                        html: `
+
+                            <div class="story-content">
+
+                                <p class="eyebrow">
+
+                                    Meer dan voetbal
+
+                                </p>
+
+                                <h1 class="title">
+
+                                    ZONDER<br>
+
+                                    JOU GEEN<br>
+
+                                    <span class="accent">
+
+                                        CITY.
+
+                                    </span>
+
+                                </h1>
+
+                                <div class="heart">
+
+                                    ❤️
+
+                                </div>
+
+                                <p class="description">
+
+                                    Jij bent onderdeel
+                                    van de sfeer.
+
+                                    <br><br>
+
+                                    Van de spanning.
+
+                                    <br><br>
+
+                                    En van alle mooie
+                                    momenten.
+
+                                </p>
+
+                                <h2 style="
+                                    font-size:30px;
+                                    font-weight:900;
+                                    margin-top:20px;
+                                ">
+
+                                    BEDANKT,<br>
+
+                                    ${escapeHTML(DEMO_DATA.supporter)}!
+
+                                </h2>
+
+                                ${favorieteSpeler ? `
+
+                                    <p class="description"
+                                       style="margin-top:18px">
+
+                                        Jouw favoriete speler:
+
+                                        <br>
+
+                                        <strong>
+
+                                            ${escapeHTML(favorieteSpeler)}
+
+                                        </strong>
+
+                                    </p>
+
+                                ` : ""}
+
+                            </div>
+
+                        `
+
+                    };
+
+
+                /* ==========================
+                   SCHERM 8: DEELKAART
+                   ========================== */
+
+                case "sharePreview":
+
+                    return {
+
+                        theme: "black",
+
+                        html: `
+
+                            <div class="story-content">
+
+                                <p class="eyebrow">
+
+                                    Jouw persoonlijke story
+
+                                </p>
+
+                                <h1 class="title">
+
+                                    DIT IS<br>
+
+                                    JOUW<br>
+
+                                    <span class="accent">
+
+                                        WRAPPED.
+
+                                    </span>
+
+                                </h1>
+
+                                <p class="description">
+
+                                    Bekijk hieronder eerst
+                                    wat er op jouw deelkaart staat.
+
+                                </p>
+
+                                <div
+                                    class="share-card"
+                                    aria-label="Voorbeeld van de deelkaart">
+
+                                    <div>
+
+                                        <div class="card-brand">
+
+                                            AC · ALMERE CITY WRAPPED
+
+                                        </div>
+
+                                        <h2>
+
+                                            ${escapeHTML(DEMO_DATA.supporter)}'S<br>
+
+                                            CITY<br>
+
+                                            WRAPPED.
+
+                                        </h2>
+
+                                    </div>
+
+                                    <div class="share-stats">
+
+                                        ${geenPersoonlijkeData ? `
+
+                                            <div class="share-stat">
+
+                                                <strong>
+
+                                                    ${DEMO_DATA.algemeen.doelpunten}
+
+                                                </strong>
+
+                                                <span>
+
+                                                    Clubdoelpunten
+
+                                                </span>
+
+                                            </div>
+
+                                            <div class="share-stat">
+
+                                                <strong>
+
+                                                    ${DEMO_DATA.algemeen.overwinningen}
+
+                                                </strong>
+
+                                                <span>
+
+                                                    Clubzeges
+
+                                                </span>
+
+                                            </div>
+
+                                        ` : `
+
+                                            <div class="share-stat">
+
+                                                <strong>
+
+                                                    ${DEMO_DATA.bezochteWedstrijden}
+
+                                                </strong>
+
+                                                <span>
+
+                                                    Wedstrijden
+
+                                                </span>
+
+                                            </div>
+
+                                            <div class="share-stat">
+
+                                                <strong>
+
+                                                    ${DEMO_DATA.doelpuntenGezien}
+
+                                                </strong>
+
+                                                <span>
+
+                                                    Goals gezien
+
+                                                </span>
+
+                                            </div>
+
+                                        `}
+
+                                    </div>
+
+                                    <div style="
+                                        font-size:14px;
+                                        font-weight:800;
+                                        margin-top:18px;
+                                    ">
+
+                                        ${favorieteSpeler
+                                            ? "Mijn favoriete speler: " +
+                                              escapeHTML(favorieteSpeler)
+                                            : "DIT IS MIJN CITY ❤️"}
+
+                                    </div>
+
+                                </div>
+
+                                <p class="description">
+
+                                    Dit is alleen een voorbeeld.
+
+                                    <br>
+
+                                    Er wordt nog niets gedeeld.
+
+                                </p>
+
+                            </div>
+
+                        `
+
+                    };
+
+
+                /* ==========================
+                   SCHERM 9: DELEN OF AFRONDEN
+                   ========================== */
+
+                case "finish":
+
+                    return {
+
+                        theme: "red",
+
+                        html: `
+
+                            <div class="story-content">
+
+                                <p class="eyebrow">
+
+                                    Jouw seizoen, jouw keuze
+
+                                </p>
+
+                                <h1 class="title">
+
+                                    DEEL JOUW<br>
+
+                                    <span class="accent">
+
+                                        CITY MOMENT.
+
+                                    </span>
+
+                                </h1>
+
+                                <p class="description">
+
+                                    Wil jij jouw Wrapped
+                                    met vrienden of familie delen?
+
+                                    <br><br>
+
+                                    Dat mag, maar hoeft niet.
+
+                                </p>
+
+                                <div class="button-group">
+
+                                    <button
+                                        type="button"
+                                        class="btn btn-primary"
+                                        data-action="share">
+
+                                        Deel mijn Wrapped
+
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline"
+                                        data-action="finish">
+
+                                        Afronden zonder te delen
+
+                                    </button>
+
+                                </div>
+
+                                <p class="description"
+                                   style="font-size:13px">
+
+                                    Jij bepaalt zelf
+                                    of je iets deelt.
+
+                                </p>
+
+                            </div>
+
+                        `
+
+                    };
+
+            }
+
+        }
+
+
+        /* ======================================
+           SCHERM TONEN
+           ====================================== */
+
+        function render() {
+
+            const screenType = flow[currentStep];
+
+            const screen = createScreen(screenType);
+
+            app.classList.remove("black", "red");
+
+            app.classList.add(screen.theme);
+
+            story.innerHTML = screen.html;
+
+            /* Voortgang */
+
+            progress.innerHTML = "";
+
+            flow.forEach(function(_, index) {
+
+                const bar = document.createElement("span");
+
+                bar.className = "progress-bar";
+
+                if (index <= currentStep) {
+
+                    bar.classList.add("active");
+
+                }
+
+                progress.appendChild(bar);
+
+            });
+
+            progress.setAttribute(
+                "aria-label",
+                "Stap " + (currentStep + 1) +
+                " van " + flow.length
+            );
+
+            /* Knoppen */
+
+            backBtn.disabled = currentStep === 0;
+
+            backBtn.hidden = currentStep === 0;
+
+            nextBtn.hidden = screenType === "finish";
+
+            if (screenType === "welcome") {
+
+                nextBtn.textContent = "Start mijn Wrapped";
+
+            } else {
+
+                nextBtn.textContent = "Volgende";
+
+            }
+
+            /* Naar boven scrollen */
+
+            story.scrollTop = 0;
+
+        }
+
+
+        /* ======================================
+           NAVIGATIE
+           ====================================== */
+
+        function nextScreen() {
+
+            if (currentStep < flow.length - 1) {
+
+                currentStep++;
+
+                render();
+
+            }
+
+        }
+
+
+        function previousScreen() {
+
+            if (currentStep > 0) {
+
+                currentStep--;
+
+                render();
+
+            }
+
+        }
+
+
+        backBtn.addEventListener(
+            "click",
+            previousScreen
+        );
+
+
+        nextBtn.addEventListener(
+            "click",
+            nextScreen
+        );
+
+
+        /* ======================================
+           INTERACTIES BINNEN SCHERMEN
+           ====================================== */
+
+        story.addEventListener("click", function(event) {
+
+            const button = event.target.closest(
+                "button[data-action]"
+            );
+
+            if (!button) {
+
+                return;
+
+            }
+
+            const action = button.dataset.action;
+
+
+            /* Uitleg tonen */
+
+            if (action === "explanation") {
+
+                uitlegOpen = !uitlegOpen;
+
+                render();
+
+            }
+
+
+            /* Uitleg overslaan */
+
+            if (action === "skip") {
+
+                nextScreen();
+
+            }
+
+
+            /* Favoriete speler kiezen */
+
+            if (action === "player") {
+
+                const index = Number(
+                    button.dataset.index
+                );
+
+                favorieteSpeler =
+                    DEMO_DATA.favorieteSpelers[index];
+
+                render();
+
+            }
+
+
+            /* Favoriete speler overslaan */
+
+            if (action === "skipFavorite") {
+
+                favorieteSpeler = null;
+
+                nextScreen();
+
+            }
+
+
+            /* Delen */
+
+            if (action === "share") {
+
+                shareWrapped();
+
+            }
+
+
+            /* Afronden */
+
+            if (action === "finish") {
+
+                finishWrapped();
+
+            }
+
+        });
+
+
+        /* ======================================
+           WRAPPED DELEN
+           ====================================== */
+
+        function getShareText() {
+
+            let text =
+                "Dit is mijn Almere City Wrapped! ❤️\n\n";
+
+            if (geenPersoonlijkeData) {
+
+                text +=
+                    "Wat een seizoen voor Almere City!\n";
+
+                text +=
+                    DEMO_DATA.algemeen.doelpunten +
+                    " clubdoelpunten.\n";
+
+            } else {
+
+                text +=
+                    DEMO_DATA.bezochteWedstrijden +
+                    " wedstrijden bezocht.\n";
+
+                text +=
+                    DEMO_DATA.doelpuntenGezien +
+                    " City-doelpunten gezien.\n";
+
+            }
+
+            if (favorieteSpeler) {
+
+                text +=
+                    "\nMijn favoriete speler: " +
+                    favorieteSpeler;
+
+            }
+
+            text +=
+                "\n\n#AlmereCityWrapped";
+
+            text +=
+                "\n\n(Demo met fictieve gegevens)";
+
+            return text;
+
+        }
+
+
+        async function shareWrapped() {
+
+            const shareText = getShareText();
+
+            /*
+            Delen gebeurt alleen als de
+            supporter zelf op de knop klikt.
+            */
+
+            if (navigator.share) {
+
+                try {
+
+                    await navigator.share({
+
+                        title: "Mijn Almere City Wrapped",
+
+                        text: shareText
+
+                    });
+
+                    return;
+
+                } catch (error) {
+
+                    if (error.name === "AbortError") {
+
+                        return;
+
+                    }
+
+                }
+
+            }
+
+
+            /* Alternatief: tekst kopiëren */
+
+            try {
+
+                if (!navigator.clipboard) {
+
+                    throw new Error(
+                        "Clipboard niet beschikbaar"
+                    );
+
+                }
+
+                await navigator.clipboard.writeText(
+                    shareText
+                );
+
+                showToast(
+                    "Je Wrapped-tekst is gekopieerd!"
+                );
+
+            } catch (error) {
+
+                window.prompt(
+                    "Kopieer je Wrapped-tekst:",
+                    shareText
+                );
+
+            }
+
+        }
+
+
+        /* ======================================
+           AFSLUITEN
+           ====================================== */
+
+        function finishWrapped() {
+
+            endScreen.hidden = false;
+
+            restartBtn.focus();
+
+        }
+
+
+        function restartWrapped() {
+
+            currentStep = 0;
+
+            favorieteSpeler = null;
+
+            uitlegOpen = false;
+
+            endScreen.hidden = true;
+
+            render();
+
+        }
+
+
+        restartBtn.addEventListener(
+            "click",
+            restartWrapped
+        );
+
+
+        /* ======================================
+           TOETSENBORDNAVIGATIE
+           ====================================== */
+
+        document.addEventListener("keydown", function(event) {
+
+            if (!endScreen.hidden) {
+
+                return;
+
+            }
+
+            if (event.key === "ArrowLeft") {
+
+                previousScreen();
+
+            }
+
+            if (event.key === "ArrowRight") {
+
+                nextScreen();
+
+            }
+
+        });
+
+
+        /* ======================================
+           START
+           ====================================== */
+
+        render();
+
+    </script>
+
+</body>
+</html>
